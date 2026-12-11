@@ -1,0 +1,759 @@
+{
+  "name": "AI Product Video Studio V1.1 - Claude Code + n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-batch",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "94338b36-4842-4c11-a8de-6b7a30738c02",
+      "name": "01 - Nhận danh sách sản phẩm",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "184f8c32-8fdb-4b6b-9fe8-267e5e0b059b"
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/batches",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Studio-Token",
+              "value": "={{ $json.headers['x-studio-token'] || '' }}"
+            }
+          ]
+        }
+      },
+      "id": "68f1af71-360a-46c8-a4e0-cab476e28fcc",
+      "name": "02 - Lưu lô và ngân sách",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      },
+      "id": "04d10868-a712-48d7-9b15-53195e5a501c",
+      "name": "03 - Trả batch ID",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "video-batch-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "64dfafcb-18b9-4920-a502-529476032231",
+      "name": "04 - Xem trạng thái",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        250
+      ],
+      "webhookId": "7c14237c-ac49-42de-ad82-2a15046664f6"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://worker:8000/batches/' + encodeURIComponent($json.query.id || '') }}",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Studio-Token",
+              "value": "={{ $json.headers['x-studio-token'] || '' }}"
+            }
+          ]
+        }
+      },
+      "id": "3d7124bd-2eca-4dcc-be61-42df50c98db5",
+      "name": "05 - Đọc kết quả lô",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      },
+      "id": "b91fbd40-43db-4fea-84fb-9971f9f96754",
+      "name": "06 - Trả trạng thái",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        520,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "50c6f1b5-1557-470a-9c6b-9aff4e1eba2b",
+      "name": "07 - Tự động chạy mỗi 15 giây",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        530
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "558366f1-3ccf-4064-a808-519040a70ab9",
+      "name": "Chạy thử một bước",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        710
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/next",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "id": "ba8551f8-120e-4640-830f-09186324fac0",
+      "name": "08 - Lấy job tiếp theo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        530
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e2f455a2-66f4-4581-a1dc-67ab452c8dab",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "collect",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "collect"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "93ef8ba3-fc21-400b-99eb-013216336efa",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "analyze",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "analyze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9eee02e9-fb97-4c61-a4db-2eb649307da2",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "image_submit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image_submit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1c4c8f91-4c07-43d0-8770-a02da9aee3cc",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "image_poll",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image_poll"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e5872447-7ff0-4d71-9a78-8c3607fb6f9e",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "image_qa",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image_qa"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "694925e5-f6fd-4087-bb6a-c00e64b05b08",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "video_submit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "video_submit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9235c60a-76c9-4562-a8ca-2aa5089d2619",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "video_poll",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "video_poll"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ec34875e-2846-45f2-bc3e-52ac62735a02",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "render",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "render"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d2b45550-b82e-41e0-a553-8c658c482d1b",
+                    "leftValue": "={{ $json.stage || 'idle' }}",
+                    "rightValue": "final_qa",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "final_qa"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "064f2d20-158e-49aa-a439-878d0adaa888",
+      "name": "Điều phối theo trạng thái",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        530,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/collect",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "48025ed4-cc36-46a9-89e5-d17a4db01e49",
+      "name": "09 - Thu thập sản phẩm",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        330
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/analyze",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "6299328f-fdd4-4592-a889-8f237ff8a6ca",
+      "name": "10 - AI phân tích và viết kịch bản",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        475
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/image_submit",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "4a0ebb19-e38e-4e23-b199-271b114b1100",
+      "name": "11 - Tạo ảnh người mẫu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/image_poll",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "717bb23e-3597-4140-89e3-eb4223d652d3",
+      "name": "12 - Chờ ảnh AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        765
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/image_qa",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "83b2b593-dc5e-4e07-b3d6-c711ce20b617",
+      "name": "13 - AI kiểm tra ảnh",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        910
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/video_submit",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "24911201-5675-4b2c-b4dc-b5c763b50863",
+      "name": "14 - Tạo video AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        1055
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/video_poll",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "09ead8b5-d1d7-4e34-b42d-bb3031ded0a5",
+      "name": "15 - Chờ video AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/render",
+        "options": {
+          "timeout": 600000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "b6e913f4-1587-45f1-8404-6633dea6a039",
+      "name": "16 - Render Hybrid hoặc Local",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        1345
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://worker:8000/step/final_qa",
+        "options": {
+          "timeout": 180000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({job_id:$json.job_id}) }}"
+      },
+      "id": "47c4d942-90af-4960-9ba2-134a41409039",
+      "name": "17 - Kiểm tra và xuất kết quả",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        850,
+        1490
+      ]
+    }
+  ],
+  "connections": {
+    "01 - Nhận danh sách sản phẩm": {
+      "main": [
+        [
+          {
+            "node": "02 - Lưu lô và ngân sách",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Lưu lô và ngân sách": {
+      "main": [
+        [
+          {
+            "node": "03 - Trả batch ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 - Xem trạng thái": {
+      "main": [
+        [
+          {
+            "node": "05 - Đọc kết quả lô",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 - Đọc kết quả lô": {
+      "main": [
+        [
+          {
+            "node": "06 - Trả trạng thái",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "07 - Tự động chạy mỗi 15 giây": {
+      "main": [
+        [
+          {
+            "node": "08 - Lấy job tiếp theo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chạy thử một bước": {
+      "main": [
+        [
+          {
+            "node": "08 - Lấy job tiếp theo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "08 - Lấy job tiếp theo": {
+      "main": [
+        [
+          {
+            "node": "Điều phối theo trạng thái",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Điều phối theo trạng thái": {
+      "main": [
+        [
+          {
+            "node": "09 - Thu thập sản phẩm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "10 - AI phân tích và viết kịch bản",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 - Tạo ảnh người mẫu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "12 - Chờ ảnh AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "13 - AI kiểm tra ảnh",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "14 - Tạo video AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "15 - Chờ video AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "16 - Render Hybrid hoặc Local",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "17 - Kiểm tra và xuất kết quả",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "executionTimeout": 720,
+    "timezone": "Asia/Bangkok"
+  },
+  "pinData": {},
+  "versionId": "f5ed0eba-fff3-4abe-947a-ed504def1472",
+  "tags": []
+}

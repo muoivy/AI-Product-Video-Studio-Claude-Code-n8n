@@ -1,0 +1,15 @@
+{
+  "status": "demo_complete",
+  "reserved_estimate_usd": 0,
+  "metadata": {
+    "duration": 15.0,
+    "video_duration": 15.0,
+    "audio_duration": 15.0,
+    "width": 720,
+    "height": 1280,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "fps": "24/1"
+  },
+  "note": "Worker smoke only, not n8n or AI QA; local scene audio is silent."
+}

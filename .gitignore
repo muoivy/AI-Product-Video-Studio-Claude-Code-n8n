@@ -1,0 +1,27 @@
+.env
+__pycache__/
+.pytest_cache/
+data/batch.sqlite3*
+data/hybrid.sqlite3*
+data/assets/
+.mcp.json
+.venv*/
+.claude/settings.local.json
+data/requests/
+demo-output/
+
+# Local private backups and temporary configuration files
+.env.*
+!.env.example
+backup/
+backups/
+*.bak
+.env.tmp-*
+
+# Do not commit private product inputs; keep only the authorized demo fixture.
+data/inbox/*
+!data/inbox/wallet/
+data/inbox/wallet/*
+!data/inbox/wallet/closed.png
+!data/inbox/wallet/inside.png
+!data/inbox/wallet/outside.png

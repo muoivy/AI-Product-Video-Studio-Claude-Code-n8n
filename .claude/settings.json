@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./data/batch.sqlite3)",
+      "Read(./data/batch.sqlite3-*)"
+    ]
+  }
+}

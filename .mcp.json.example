@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "product-video-supervisor": {
+      "type": "stdio",
+      "command": "<absolute-path-to-venv-python>",
+      "args": ["<absolute-path-to-project>/mcp_server.py"]
+    }
+  }
+}

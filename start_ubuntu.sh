@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Install Python 3.11+ first. See docs/INSTALLATION.md." >&2
+  exit 1
+fi
+exec python3 manage.py start "$@"

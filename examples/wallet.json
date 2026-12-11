@@ -1,0 +1,15 @@
+{
+  "batch_id": "wallet-offline-001",
+  "mode": "offline",
+  "budget_usd": 0,
+  "rights_confirmed": true,
+  "ai_seconds": 8,
+  "fallback_local": true,
+  "items": [{
+    "product_id": "wallet-brown-demo",
+    "title": "Slim Brown Bifold Wallet",
+    "description": "Brown vertical bifold wallet with card slots, an ID window and a metal money clip. Use supplied original product photos.",
+    "verified_features": ["Brown bifold wallet", "ID window", "Metal money clip"],
+    "images": ["wallet/closed.png", "wallet/inside.png", "wallet/outside.png"]
+  }]
+}

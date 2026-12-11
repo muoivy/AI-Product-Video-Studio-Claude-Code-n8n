@@ -1,0 +1,41 @@
+AI Product Video Studio — Claude Code + n8n
+V1.1.0 — Foundation Architecture
+Verification date: 2026-12-11
+
+1. Current package regression run (local Linux build environment)
+Command: python -m pytest -q
+................................................... [100%]
+51 passed in 28.02s
+33 inherited tests + 18 new Foundation deployment/CLI tests.
+Inherited suite covers worker pipeline, identity/dedupe, budgets, safe paths,
+mocked AI provider contracts, real local FFmpeg rendering, transcript/QC and
+read-only supervisor. New tests cover environment initialization, preservation,
+static and legacy status routes, safety guards and deployment helper behavior.
+Mocked HTTP/provider calls are NOT real paid generation. No paid AI calls.
+
+2. Prior real runtime evidence supplied by owner (Ubuntu V1.1.0 before packaging)
+Docker Engine and Compose working; Python worker healthy; n8n workflow imported
+and published. POST accepted wallet-offline-001, scheduler processed the job.
+Supervisor read-only inspection: demo_complete: 1, production=local,
+reserved_estimate_usd=0, ledger=[], provider_requests={}, technical_pass=true,
+ai_review=not performed, transcript_available=false. MP4 and SRT produced.
+Video: 15s, 720x1280, 24 FPS, H.264/AAC (silent local audio).
+A GET status webhook 404 occurred due to generated UUID in old dynamic route.
+The render itself succeeded; the old route fix was not fully re-verified by owner.
+Claude Code 2.1.345 installed; MCP registered but pending approval/login.
+
+3. Scope limits
+Foundation packaging changes are NOT yet tested end-to-end on actual n8n
+or Windows. Do not infer that CLI route/mock tests certify n8n deployment.
+Docker/Claude runtime not available in this build environment.
+No live OpenAI/Gemini/fal billing, marketplace retrieval, human marketing QA,
+paid generation quality, or live MCP session verified. Dependency constraints
+and initial n8n latest image remain from baseline. Pin running n8n only after
+real installation passes. No production readiness claim.
+
+4. Foundation worker smoke test (real local rendering)
+Command: python offline_smoke.py --out /mnt/data/foundation_smoke
+Result: collect -> analyze -> render -> final_qa -> demo_complete.
+Output: wallet-demo.mp4 and captions.srt, included in examples/verification/.
+Duration 15.0s; 720x1280; 24/1 FPS; H.264/AAC; reserved_estimate_usd=0.
+Worker smoke only, not n8n or AI QA; local scene audio is silent.
